@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقع المنبه</title>
+    <style>
+        /* أنماط عامة */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            min-height: 100vh;
+            color: #fff;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .current-time {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* ساعة الوقت الحالي */
+        .clock {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .time-display {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .date-display {
+            font-size: 1.5rem;
+            opacity: 0.9;
+        }
+        
+        /* نموذج إضافة المنبه */
+        .alarm-form {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .form-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .form-input, .form-select {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-input-label {
+            display: block;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-input-label:hover {
+            background: rgba(255, 255, 255, 1);
+        }
+        
+        .time-inputs {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .time-inputs .form-group {
+            flex: 1;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .form-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(90deg, #48bb78 0%, #68d391 100%);
+            color: white;
+        }
+        
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .form-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* قائمة المنبهات */
+        .alarms-section {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .alarms-list {
+            list-style: none;
+        }
+        
+        .alarm-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .alarm-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        .alarm-info {
+            flex-grow: 1;
+        }
+        
+        .alarm-time {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .alarm-label {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .alarm-sound {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+        }
+        
+        .alarm-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .alarm-btn {
+            padding: 0.7rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-btn {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .delete-btn {
+            background: linear-gradient(90deg, #ff6b6b 0%, #ff8e8e 100%);
+            color: white;
+        }
+        
+        .alarm-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            opacity: 0.7;
+        }
+        
+        /* تأثيرات إضافية */
+        .decoration {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            z-index: -1;
+            opacity: 0.7;
+        }
+        
+        .decoration-1 {
+            background: linear-gradient(90deg, #a8edea 0%, #fed6e3 100%);
+            top: 10%;
+            left: 10%;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        .decoration-2 {
+            background: linear-gradient(90deg, #d299c2 0%, #fef9d7 100%);
+            bottom: 10%;
+            right: 10%;
+            animation: float 10s ease-in-out infinite;
+        }
+        
+        .decoration-3 {
+            background: linear-gradient(90deg, #a8edea 0%, #fed6e3 100%);
+            top: 60%;
+            left: 80%;
+            width: 150px;
+            height: 150px;
+            animation: float 12s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+            }
+            25% {
+                transform: translateY(-20px) translateX(10px);
+            }
+            50% {
+                transform: translateY(-10px) translateX(-10px);
+            }
+            75% {
+                transform: translateY(-15px) translateX(5px);
+            }
+        }
+        
+        /* حالة التنبيه */
+        .alarm-active {
+            animation: pulse 1s infinite;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.7);
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px rgba(255, 107, 107, 0.7); }
+            50% { box-shadow: 0 0 30px rgba(255, 107, 107, 1); }
+            100% { box-shadow: 0 0 10px rgba(255, 107, 107, 0.7); }
+        }
+        
+        /* نافذة التنبيه */
+        .alert-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .alert-content {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            color: #333;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            animation: alert-appear 0.5s ease;
+        }
+        
+        @keyframes alert-appear {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .alert-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #ff6b6b;
+        }
+        
+        .alert-message {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .alert-btn {
+            background: linear-gradient(90deg, #ff6b6b 0%, #ff8e8e 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .alert-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+    <div class="decoration decoration-3"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1 class="page-title">موقع المنبه</h1>
+            <div class="current-time" id="currentTime"></div>
+        </div>
+        
+        <div class="clock">
+            <div class="time-display" id="timeDisplay"></div>
+            <div class="date-display" id="dateDisplay"></div>
+        </div>
+        
+        <div class="alarm-form">
+            <h2 class="form-title">إضافة منبه جديد</h2>
+            <form id="alarmForm">
+                <div class="form-group">
+                    <label for="alarmLabel" class="form-label">اسم المنبه</label>
+                    <input type="text" id="alarmLabel" class="form-input" placeholder="أدخل اسم للمنبه (مثال: استيقاظ للعمل)" required>
+                </div>
+                
+                <div class="time-inputs">
+                    <div class="form-group">
+                        <label for="alarmHour" class="form-label">الساعة</label>
+                        <select id="alarmHour" class="form-select" required>
+                            <option value="">اختر الساعة</option>
+                            <!-- سيتم ملء الخيارات باستخدام JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="alarmMinute" class="form-label">الدقيقة</label>
+                        <select id="alarmMinute" class="form-select" required>
+                            <option value="">اختر الدقيقة</option>
+                            <!-- سيتم ملء الخيارات باستخدام JavaScript -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">صوت التنبيه</label>
+                    <div class="file-input-container">
+                        <input type="file" id="alarmSound" class="file-input" accept="audio/*" required>
+                        <label for="alarmSound" class="file-input-label" id="fileInputLabel">اختر ملف صوتي</label>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="form-btn cancel-btn" id="cancelBtn">إلغاء</button>
+                    <button type="submit" class="form-btn submit-btn">إضافة المنبه</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="alarms-section">
+            <h2 class="section-title">المنبهات المضافَة</h2>
+            <ul class="alarms-list" id="alarmsList">
+                <li class="empty-state">لا توجد منبهات حالياً. أضف منبه جديد!</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- نافذة التنبيه -->
+    <div class="alert-modal" id="alertModal">
+        <div class="alert-content">
+            <h2 class="alert-title">⏰ حان وقت المنبه!</h2>
+            <p class="alert-message" id="alertMessage"></p>
+            <audio id="alarmAudio" loop></audio>
+            <button class="alert-btn" id="stopAlarmBtn">إيقاف التنبيه</button>
+        </div>
+    </div>
+
+    <script>
+        // عناصر DOM
+        const currentTimeEl = document.getElementById('currentTime');
+        const timeDisplayEl = document.getElementById('timeDisplay');
+        const dateDisplayEl = document.getElementById('dateDisplay');
+        const alarmForm = document.getElementById('alarmForm');
+        const alarmsList = document.getElementById('alarmsList');
+        const alertModal = document.getElementById('alertModal');
+        const alertMessage = document.getElementById('alertMessage');
+        const stopAlarmBtn = document.getElementById('stopAlarmBtn');
+        const alarmAudio = document.getElementById('alarmAudio');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const fileInputLabel = document.getElementById('fileInputLabel');
+        const alarmSoundInput = document.getElementById('alarmSound');
+        
+        // متغيرات التطبيق
+        let alarms = JSON.parse(localStorage.getItem('alarms')) || [];
+        let activeAlarm = null;
+        
+        // تهيئة التطبيق
+        function init() {
+            // ملء خيارات الساعات والدقائق
+            fillTimeOptions();
+            
+            // تحديث الوقت الحالي
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // تحميل المنبهات المحفوظة
+            loadAlarms();
+            
+            // التحقق من المنبهات كل ثانية
+            setInterval(checkAlarms, 1000);
+            
+            // إعداد مستمعي الأحداث
+            setupEventListeners();
+        }
+        
+        // ملء خيارات الساعات والدقائق
+        function fillTimeOptions() {
+            const hourSelect = document.getElementById('alarmHour');
+            const minuteSelect = document.getElementById('alarmMinute');
+            
+            // إضافة خيارات الساعات (1-12)
+            for (let i = 1; i <= 12; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                hourSelect.appendChild(option);
+            }
+            
+            // إضافة خيارات الدقائق (0-59)
+            for (let i = 0; i < 60; i++) {
+                const option = document.createElement('option');
+                option.value = i < 10 ? '0' + i : i;
+                option.textContent = i < 10 ? '0' + i : i;
+                minuteSelect.appendChild(option);
+            }
+        }
+        
+        // تحديث الوقت والتاريخ الحالي
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ar-EG');
+            const dateString = now.toLocaleDateString('ar-EG', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            timeDisplayEl.textContent = timeString;
+            dateDisplayEl.textContent = dateString;
+            currentTimeEl.textContent = `الوقت الحالي: ${timeString}`;
+        }
+        
+        // تحميل المنبهات المحفوظة
+        function loadAlarms() {
+            if (alarms.length === 0) {
+                return;
+            }
+            
+            // إزالة حالة "لا توجد منبهات"
+            if (alarmsList.querySelector('.empty-state')) {
+                alarmsList.innerHTML = '';
+            }
+            
+            // إضافة كل منبه إلى القائمة
+            alarms.forEach(alarm => {
+                addAlarmToDOM(alarm);
+            });
+        }
+        
+        // إضافة منبه جديد
+        alarmForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const label = document.getElementById('alarmLabel').value.trim();
+            const hour = document.getElementById('alarmHour').value;
+            const minute = document.getElementById('alarmMinute').value;
+            const soundFile = alarmSoundInput.files[0];
+            
+            if (!label || !hour || !minute || !soundFile) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // تحويل الملف الصوتي إلى URL
+            const soundURL = URL.createObjectURL(soundFile);
+            
+            const alarm = {
+                id: 'alarm-' + Date.now(),
+                label: label,
+                hour: parseInt(hour),
+                minute: parseInt(minute),
+                soundURL: soundURL,
+                soundName: soundFile.name,
+                active: true
+            };
+            
+            // إضافة المنبه إلى القائمة
+            alarms.push(alarm);
+            saveAlarms();
+            
+            // إضافة المنبه إلى واجهة المستخدم
+            addAlarmToDOM(alarm);
+            
+            // إعادة تعيين النموذج
+            alarmForm.reset();
+            fileInputLabel.textContent = 'اختر ملف صوتي';
+        });
+        
+        // تحديث تسمية زر اختيار الملف
+        alarmSoundInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                fileInputLabel.textContent = this.files[0].name;
+            } else {
+                fileInputLabel.textContent = 'اختر ملف صوتي';
+            }
+        });
+        
+        // إضافة منبه إلى واجهة المستخدم
+        function addAlarmToDOM(alarm) {
+            // إزالة حالة "لا توجد منبهات" إذا كانت موجودة
+            if (alarmsList.querySelector('.empty-state')) {
+                alarmsList.innerHTML = '';
+            }
+            
+            const alarmItem = document.createElement('li');
+            alarmItem.className = 'alarm-item';
+            alarmItem.id = alarm.id;
+            
+            const timeString = `${alarm.hour}:${alarm.minute < 10 ? '0' + alarm.minute : alarm.minute}`;
+            
+            alarmItem.innerHTML = `
+                <div class="alarm-info">
+                    <div class="alarm-time">${timeString}</div>
+                    <div class="alarm-label">${alarm.label}</div>
+                    <div class="alarm-sound">${alarm.soundName}</div>
+                </div>
+                <div class="alarm-actions">
+                    <button class="alarm-btn toggle-btn" onclick="toggleAlarm('${alarm.id}')">
+                        ${alarm.active ? 'إيقاف' : 'تشغيل'}
+                    </button>
+                    <button class="alarm-btn delete-btn" onclick="deleteAlarm('${alarm.id}')">حذف</button>
+                </div>
+            `;
+            
+            alarmsList.appendChild(alarmItem);
+        }
+        
+        // تبديل حالة المنبه (تشغيل/إيقاف)
+        function toggleAlarm(alarmId) {
+            const alarm = alarms.find(a => a.id === alarmId);
+            if (alarm) {
+                alarm.active = !alarm.active;
+                saveAlarms();
+                
+                const alarmItem = document.getElementById(alarmId);
+                const toggleBtn = alarmItem.querySelector('.toggle-btn');
+                toggleBtn.textContent = alarm.active ? 'إيقاف' : 'تشغيل';
+                
+                if (alarm.active) {
+                    alarmItem.classList.remove('alarm-active');
+                }
+            }
+        }
+        
+        // حذف المنبه
+        function deleteAlarm(alarmId) {
+            if (confirm('هل أنت متأكد من حذف هذا المنبه؟')) {
+                // تحرير URL الخاص بالملف الصوتي
+                const alarm = alarms.find(a => a.id === alarmId);
+                if (alarm && alarm.soundURL) {
+                    URL.revokeObjectURL(alarm.soundURL);
+                }
+                
+                alarms = alarms.filter(a => a.id !== alarmId);
+                saveAlarms();
+                
+                const alarmItem = document.getElementById(alarmId);
+                alarmItem.remove();
+                
+                // إذا لم تعد هناك منبهات، أظهر رسالة "لا توجد منبهات"
+                if (alarms.length === 0) {
+                    alarmsList.innerHTML = '<li class="empty-state">لا توجد منبهات حالياً. أضف منبه جديد!</li>';
+                }
+            }
+        }
+        
+        // حفظ المنبهات في localStorage
+        function saveAlarms() {
+            localStorage.setItem('alarms', JSON.stringify(alarms));
+        }
+        
+        // التحقق من المنبهات
+        function checkAlarms() {
+            const now = new Date();
+            const currentHour = now.getHours() > 12 ? now.getHours() - 12 : now.getHours();
+            const currentMinute = now.getMinutes();
+            
+            alarms.forEach(alarm => {
+                if (alarm.active && alarm.hour === currentHour && alarm.minute === currentMinute) {
+                    // تجنب تشغيل المنبه أكثر من مرة في نفس الدقيقة
+                    if (activeAlarm !== alarm.id) {
+                        activeAlarm = alarm.id;
+                        triggerAlarm(alarm);
+                    }
+                }
+            });
+        }
+        
+        // تشغيل المنبه
+        function triggerAlarm(alarm) {
+            // تعيين رسالة التنبيه
+            alertMessage.textContent = `"${alarm.label}" - ${alarm.hour}:${alarm.minute < 10 ? '0' + alarm.minute : alarm.minute}`;
+            
+            // تعيين صوت التنبيه
+            alarmAudio.src = alarm.soundURL;
+            alarmAudio.play();
+            
+            // إظهار نافذة التنبيه
+            alertModal.style.display = 'flex';
+            
+            // إضافة تأثير النبض للمنبه في القائمة
+            const alarmItem = document.getElementById(alarm.id);
+            if (alarmItem) {
+                alarmItem.classList.add('alarm-active');
+            }
+        }
+        
+        // إيقاف المنبه
+        stopAlarmBtn.addEventListener('click', () => {
+            alarmAudio.pause();
+            alarmAudio.currentTime = 0;
+            alertModal.style.display = 'none';
+            activeAlarm = null;
+            
+            // إزالة تأثير النبض من جميع المنبهات
+            document.querySelectorAll('.alarm-item').forEach(item => {
+                item.classList.remove('alarm-active');
+            });
+        });
+        
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // إلغاء إضافة المنبه
+            cancelBtn.addEventListener('click', () => {
+                alarmForm.reset();
+                fileInputLabel.textContent = 'اختر ملف صوتي';
+            });
+        }
+        
+        // تهيئة التطبيق عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
